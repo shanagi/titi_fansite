@@ -1,13 +1,18 @@
 {
-  "updated": "2026-11-15T02:48:42+09:00",
+  "updated": "2026-11-22T03:54:21+09:00",
   "latest": {
-    "no": 288,
-    "title": "◆288【本編】ラフターナイトの地主",
-    "date": "2026-11-14",
-    "url": "https://podcasts.apple.com/jp/podcast/288-%E6%9C%AC%E7%B7%A8-%E3%83%A9%E3%83%95%E3%82%BF%E3%83%BC%E3%83%8A%E3%82%A4%E3%83%88%E3%81%AE%E5%9C%B0%E4%B8%BB/id1567028358?i=1000801896397&uo=4"
+    "no": 289,
+    "title": "◆289【本編】SOLID",
+    "date": "2026-11-21",
+    "url": "https://podcasts.apple.com/jp/podcast/289-%E6%9C%AC%E7%B7%A8-solid/id1567028358?i=1000803264796&uo=4"
   },
   "fetched_count": 200,
   "episodes": {
+    "289": {
+      "title": "◆289【本編】SOLID",
+      "date": "2026-11-21",
+      "url": "https://podcasts.apple.com/jp/podcast/289-%E6%9C%AC%E7%B7%A8-solid/id1567028358?i=1000803264796&uo=4"
+    },
     "288": {
       "title": "◆288【本編】ラフターナイトの地主",
       "date": "2026-11-14",
