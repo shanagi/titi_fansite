@@ -558,8 +558,9 @@ def main():
             fail(f"「わかりますか？」の絞り込みの件数が違います: わかる={got_yes}(期待{expect_yes}) わからない={got_no}(期待{expect_no})")
         print(f"OK: ガクにもわかりますか？「わかりますか？」の絞り込み (わかる{expect_yes}件 / わからない{expect_no}件)")
 
-        # コーナーで絞り込み: 期間限定/その他(「その他」シートのテーマ列が対象。選択肢は名前で決め打ち。
-        # 竹富島・日常RTAは専用シート追加予定のため、cornerGroups.endedからは除外している)
+        # コーナーで絞り込み: 期間限定/終了済み/その他(「その他」シートのテーマ列が対象。選択肢は名前で決め打ち。
+        # 「ふつおた革命」は、テーマの件名に「（ふつおた革命）」が含まれる投稿が対象。
+        # 竹富島・日常RTAは、専用シートを持つ終了済みコーナーとして別途確認する)
         hdr, rows = fetch_rows("その他")
         i_theme, i_mail = hdr.index("テーマ"), hdr.index("メール")
         body_rows = [r for r in rows if len(r) > max(i_theme, i_mail) and (r[i_theme].strip() or r[i_mail].strip())]
@@ -570,46 +571,68 @@ def main():
             ("kono-yo", "この世は壁だらけ", lambda v: v == "この世は壁だらけ"),
             ("gaku-nasshu", "ガクナッシュ", lambda v: v == "ガクナッシュ"),
             ("kokun-battle", "校訓バトル", lambda v: v == "校訓バトル"),
-            ("futsuota", "ふつおた革命", lambda v: v == "ふつおた革命"),
+            ("futsuota", "ふつおた革命", lambda v: "（ふつおた革命）" in v),
         ]
         expect_corner = {key: sum(1 for v in themes_raw if match(v)) for key, _label, match in named_corners}
         expect_other = sum(1 for v in themes_raw if not any(match(v) for _k, _l, match in named_corners))
 
-        # 絞り込みパネルを開いて、入れ子の「期間限定・その他のコーナー」も開く
-        # (竹富島・日常RTAは、専用シート追加待ちのため「終了済み」は今は空。見出しごと出ない)
+        # 絞り込みパネルを開いて、入れ子の「期間限定・終了済み・その他のコーナー」も開く
         if not page.evaluate("document.getElementById('filter-panel').open"):
             page.click("#filter-panel summary")
         if not page.evaluate("document.querySelector('.corner-more').open"):
             page.click(".corner-more summary")
 
         corner_more_summary = (page.text_content(".corner-more summary") or "").strip()
-        if corner_more_summary != "期間限定・その他のコーナー":
-            fail(f"「終了済み」が空の間の見出し文言が違います: {corner_more_summary!r}")
-        if page.query_selector(".corner-more .corner-subgroup-label:text('終了済み')"):
-            fail("「終了済み」が空なのに、見出しが表示されています。")
+        if corner_more_summary != "期間限定・終了済み・その他のコーナー":
+            fail(f"「期間限定・終了済み・その他のコーナー」の見出し文言が違います: {corner_more_summary!r}")
 
-        # ボタンの並びが、期間限定5つ・その他1つ、の構成になっている(終了済みは0件のため見出しごと非表示)
+        # ボタンの並びが、期間限定5つ・終了済み(竹富島・日常RTA)2つ・その他1つ、の構成になっている
         limited_labels = page.eval_on_selector_all(
             ".corner-more .corner-subgroup:nth-of-type(1) .filter-btn", "els => els.map(e => e.textContent.trim())"
         )
-        other_subgroup_label = page.text_content(".corner-more .corner-subgroup:nth-of-type(2) .corner-subgroup-label")
-        other_labels = page.eval_on_selector_all(
+        ended_labels = page.eval_on_selector_all(
             ".corner-more .corner-subgroup:nth-of-type(2) .filter-btn", "els => els.map(e => e.textContent.trim())"
+        )
+        other_subgroup_label = page.text_content(".corner-more .corner-subgroup:nth-of-type(3) .corner-subgroup-label")
+        other_labels = page.eval_on_selector_all(
+            ".corner-more .corner-subgroup:nth-of-type(3) .filter-btn", "els => els.map(e => e.textContent.trim())"
         )
         if limited_labels != ["嘘松大捜査", "この世は壁だらけ", "ガクナッシュ", "校訓バトル", "ふつおた革命"]:
             fail(f"「期間限定」のコーナーの並び・表示が違います: {limited_labels}")
+        if ended_labels != ["竹富島", "日常RTA"]:
+            fail(f"「終了済み」のコーナーの並び・表示が違います: {ended_labels}")
         if (other_subgroup_label or "").strip() != "その他":
-            fail(f"「その他」の見出し(期間限定と同じ灰色の小見出し)がありません: {other_subgroup_label!r}")
+            fail(f"「その他」の見出し(期間限定・終了済みと同じ灰色の小見出し)がありません: {other_subgroup_label!r}")
         if not other_labels or other_labels[0] != "その他全て":
             fail(f"「その他全て」ボタンが先頭にありません: {other_labels}")
-        print("OK: 「期間限定・その他のコーナー」の並び・表示(終了済みが空の間は見出しごと非表示)")
+        print("OK: 「期間限定・終了済み・その他のコーナー」の並び・表示(終了済みに竹富島・日常RTAが表示される)")
+
+        # 竹富島・日常RTA(専用シートを持つ終了済みコーナー)は、他の現行コーナーと同じ要領で選べる
+        for sheet_name in ("竹富島", "日常RTA"):
+            s_hdr, s_rows = fetch_rows(sheet_name)
+            i_neta = s_hdr.index("ネタ")
+            s_expect = sum(1 for r in s_rows if len(r) > i_neta and r[i_neta].strip())
+            page.click(f'.corner-more .filter-btn[data-sheet="{sheet_name}"]')
+            page.wait_for_timeout(400)
+            got = sub_count()
+            if got != s_expect:
+                fail(f"終了済みコーナー「{sheet_name}」の絞り込みの件数が違います: {got}(期待{s_expect})")
+            chip_text = (page.text_content("#active-filters") or "").strip()
+            if f"コーナー：{sheet_name}" not in chip_text:
+                fail(f"終了済みコーナー「{sheet_name}」選択時のチップが違います: {chip_text!r}")
+        page.query_selector(CORNER_FLAT_SELECTOR).click()  # 「すべて」に戻す
+        page.wait_for_timeout(300)
+        print("OK: 終了済みコーナー(竹富島・日常RTA)の絞り込み・チップ表示")
+
+        if not page.evaluate("document.querySelector('.corner-more').open"):
+            page.click(".corner-more summary")
 
         # 「その他」の中は、個別のテーマでも選べる(選択肢はあらかじめ書かず、データから毎回拾い集める)
         other_theme_counts = collections.Counter(
             "-" if v == "" else v for v in themes_raw if not any(match(v) for _k, _l, match in named_corners)
         )
         other_theme_buttons = page.query_selector_all(
-            '.corner-more .corner-subgroup:nth-of-type(2) .filter-btn[data-other-theme]'
+            '.corner-more .corner-subgroup:nth-of-type(3) .filter-btn[data-other-theme]'
         )
         if len(other_theme_buttons) != len(other_theme_counts):
             fail(
