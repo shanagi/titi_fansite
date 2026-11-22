@@ -681,7 +681,7 @@
     const allActive = state.activeSheet === 'ALL' ? ' is-active' : '';
     const allHtml = `<button type="button" class="filter-btn${allActive}" data-corner-all="1">すべて</button>`;
 
-    const currentSheets = CONFIG.sheets.filter((s) => s.name !== otherSheetName);
+    const currentSheets = CONFIG.sheets.filter((s) => s.name !== otherSheetName && !s.endedSheet);
     const currentHtml = currentSheets
       .map((s) => {
         const active = state.activeSheet === s.name ? ' is-active' : '';
@@ -707,18 +707,27 @@
       };
       const otherThemeOptions = dynamicOtherThemeOptions();
 
-      // 「終了済み」は、cg.ended が空の間(竹富島・日常RTAのように専用シート追加待ちの場合など)は見出しごと出さない
+      // 「終了済み」は、cg.ended(「その他」シートのテーマ値による終了済みコーナー)と、
+      // endedSheet: true の専用シート(竹富島・日常RTAなど)の両方をまとめて表示する。
+      // どちらも無い間は、見出しごと出さない。
+      const endedSheets = CONFIG.sheets.filter((s) => s.endedSheet);
+      const endedSheetBtn = (s) => {
+        const active = state.activeSheet === s.name ? ' is-active' : '';
+        return `<button type="button" class="filter-btn${active}" data-sheet="${escapeHtml(s.name)}">${escapeHtml(s.displayName || s.name)}</button>`;
+      };
       const endedOptions = cg.ended || [];
-      const endedHtml = endedOptions.length
+      const hasEnded = endedOptions.length > 0 || endedSheets.length > 0;
+      const endedHtml = hasEnded
         ? `<div class="corner-subgroup">
             <span class="corner-subgroup-label">終了済み</span>
-            <div class="corner-row">${endedOptions.map(cornerBtn).join('')}</div>
+            <div class="corner-row">${endedOptions.map(cornerBtn).join('')}${endedSheets.map(endedSheetBtn).join('')}</div>
           </div>`
         : '';
-      const summaryLabel = endedOptions.length ? '期間限定・終了済み・その他のコーナー' : '期間限定・その他のコーナー';
+      const summaryLabel = hasEnded ? '期間限定・終了済み・その他のコーナー' : '期間限定・その他のコーナー';
+      const detailsOpen = inOtherGroup || endedSheets.some((s) => s.name === state.activeSheet);
 
       moreHtml = `
-        <details class="corner-more"${inOtherGroup ? ' open' : ''}>
+        <details class="corner-more"${detailsOpen ? ' open' : ''}>
           <summary>${summaryLabel}</summary>
           <div class="corner-subgroup">
             <span class="corner-subgroup-label">期間限定</span>
