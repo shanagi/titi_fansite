@@ -290,9 +290,11 @@
       ? `<div class="card-footer"><a class="podcast-link" href="${escapeHtml(link)}" target="_blank" rel="noopener">この回をPodcastで聞く</a></div>`
       : '';
 
+    const sheetChip = `<button type="button" class="pill sheet-chip" data-sheet="${escapeHtml(record.sheetName)}" title="このコーナーの投稿だけに絞り込む">${escapeHtml(record.sheetLabel)}</button>`;
+
     li.innerHTML = `
       <div class="card-header">
-        <span class="pill sheet-chip">${escapeHtml(record.sheetLabel)}</span>
+        ${sheetChip}
         ${episodeChip}
         ${radioNameChip}
         ${buildBadgesHtml(record)}
@@ -778,7 +780,7 @@
   function cornerActiveLabel() {
     if (state.activeSheet === 'ALL') return null;
     const cg = CONFIG.cornerGroups;
-    if (cg && state.activeSheet === cg.sheetName) {
+    if (cg && state.activeSheet === cg.sheetName && state.cornerKey !== null) {
       if (state.cornerKey === '__other__') {
         if (state.otherThemeValue === null) return `${cg.otherLabel || 'その他'}全て`;
         const opt = dynamicOtherThemeOptions().find((o) => o.value === state.otherThemeValue);
@@ -1077,6 +1079,18 @@
 
     // 投稿カード内の放送回・ラジオネームのタップ(検索結果一覧・ランダム表示、どちらのカードでも使う)
     const handleCardClick = (e) => {
+      // コーナー名をタップ: そのコーナー(シート)だけに絞り込む(現行コーナーのボタンを選ぶのと同じ扱い)
+      const sheetChipBtn = e.target.closest('.sheet-chip[data-sheet]');
+      if (sheetChipBtn) {
+        state.activeSheet = sheetChipBtn.dataset.sheet;
+        state.cornerKey = null;
+        state.otherThemeValue = null;
+        state.subFilter = null;
+        renderCornerFilter();
+        resetPaging();
+        render();
+        return;
+      }
       // 放送回をタップ: その回だけに絞り込む
       const episodeBtn = e.target.closest('.badge-episode[data-episode]');
       if (episodeBtn) {
