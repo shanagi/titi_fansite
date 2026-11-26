@@ -25,6 +25,7 @@
   let allRecords = [];
   let episodesData = { episodes: {}, latest: null };
   let episodeOverrides = {};
+  let radioNameAliases = {}; // 表記ゆれの手動補正(data/radioname-aliases.json)。元の表記 → 統一する表記
   let latestBannerReady = false; // episodes.json に最新回があり、バナーを作れたか
   const loadErrors = []; // { sheetName, message }
 
@@ -104,11 +105,20 @@
       .catch(() => null);
   }
 
+  // ラジオネームの表記ゆれの手動補正。読み込めなくても、補正なしでそのまま動かし続ける
+  function loadRadioNameAliases() {
+    return fetch('data/radioname-aliases.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+  }
+
   function buildRecordsFromSheet(sheetConfig, rows) {
     const records = [];
     rows.forEach((row, index) => {
       const episodeRaw = (row[CONFIG.episodeColumn] || '').toString().trim();
-      const radioName = (row[CONFIG.radioNameColumn] || '').toString().trim();
+      const radioNameRaw = (row[CONFIG.radioNameColumn] || '').toString().trim();
+      // 表記ゆれの手動補正(data/radioname-aliases.json)。以降、カード表示・絞り込み・検索は、すべてこの統一後の表記を使う
+      const radioName = radioNameAliases[radioNameRaw] || radioNameRaw;
 
       const parts = sheetConfig.fields.map((f) => ({
         column: f.column,
@@ -1114,9 +1124,11 @@
       Promise.all(CONFIG.sheets.map(loadSheet)),
       loadEpisodesJson(),
       loadEpisodeOverrides(),
-    ]).then(([sheetResults, episodesJson, overridesJson]) => {
+      loadRadioNameAliases(),
+    ]).then(([sheetResults, episodesJson, overridesJson, aliasesJson]) => {
       episodesData = episodesJson && episodesJson.episodes ? episodesJson : { episodes: {}, latest: null };
       episodeOverrides = overridesJson || {};
+      radioNameAliases = aliasesJson || {};
 
       sheetResults.forEach((result) => {
         if (result.ok) {
