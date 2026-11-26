@@ -15,6 +15,8 @@
   - ブラウザのコンソールにエラーが出ていない
 """
 
+import json
+import os
 import re
 import sys
 
@@ -477,6 +479,51 @@ def main():
         def sub_count():
             m = re.search(r"(\d+)件", page.text_content("#result-count") or "")
             return int(m.group(1)) if m else None
+
+        # ラジオネームの表記ゆれの手動補正(data/radioname-aliases.json)。
+        # 元の表記(variant)と、統一後の表記(canonical)の両方の投稿が、canonical の1人分に統合されて表示される。
+        with open(os.path.join(os.path.dirname(__file__), "..", "data", "radioname-aliases.json"), encoding="utf-8") as f:
+            aliases = json.load(f)
+        if aliases:
+            variant, canonical = next(iter(aliases.items()))
+            ALIAS_SHEETS = [
+                "ともはるさん", "リスナージングル", "ラジ父大喜利", "ワーキャー", "俺にもありました",
+                "優しいゴージャスさん", "パンダマン", "韻豆", "ガクにもわかりますか？", "竹富島", "日常RTA", "その他",
+            ]
+            expect_merged = 0
+            for sheet_name in ALIAS_SHEETS:
+                a_hdr, a_rows = fetch_rows(sheet_name)
+                if "ラジオネーム" not in a_hdr:
+                    continue
+                i_rn, i_ep = a_hdr.index("ラジオネーム"), a_hdr.index("放送回")
+                for r in a_rows:
+                    if len(r) <= i_rn or r[i_rn].strip() not in (variant, canonical):
+                        continue
+                    # そのシートの、放送回・ラジオネーム以外のどれかの列に値があれば、本文ありの投稿とみなす
+                    if any(v.strip() for j, v in enumerate(r) if j not in (i_ep, i_rn)):
+                        expect_merged += 1
+            page.click('.filter-btn[data-corner-all="1"]')  # 「すべて」に戻してから確認する
+            page.wait_for_timeout(300)
+            page.fill("#radioname-input", canonical)
+            page.wait_for_timeout(400)
+            chip = page.query_selector(f'.radioname-chip[data-radioname="{canonical}"]')
+            if not chip:
+                fail(f"ラジオネームの表記ゆれ補正「{variant}」→「{canonical}」が反映されていません(該当チップなし)。")
+            chip.click()
+            page.wait_for_timeout(400)
+            names = set(page.eval_on_selector_all(".radioname-chip", "els => els.map(e => e.dataset.radioname)"))
+            got_merged = sub_count()
+            if names != {canonical} or got_merged != expect_merged:
+                fail(
+                    f"ラジオネームの表記ゆれ補正「{variant}」→「{canonical}」の件数が違います: "
+                    f"{got_merged}(期待{expect_merged})、表示名: {names}"
+                )
+            page.fill("#radioname-input", "")
+            page.click('#active-filters .active-chip-clear[data-clear="radio"]')
+            page.wait_for_timeout(300)
+            print(f"OK: ラジオネームの表記ゆれ補正(「{variant}」→「{canonical}」、{expect_merged}件に統合)")
+        else:
+            print("WARN: data/radioname-aliases.json が空のため、表記ゆれ補正の確認をスキップしました。")
 
         # ラジ父大喜利 → 「お眼鏡賞のみ表示」(on/off)
         hdr, rows = fetch_rows("ラジ父大喜利")
