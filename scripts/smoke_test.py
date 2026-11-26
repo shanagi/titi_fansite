@@ -711,6 +711,20 @@ def main():
                 fail(f"「{label}」の絞り込みの件数が違います: {got}(期待{expect_corner[key]})")
         print(f"OK: 期間限定コーナーの絞り込み ({', '.join(f'{l}{expect_corner[k]}件' for k, l, _m in named_corners)})")
 
+        # 「その他」シートのカード(期間限定コーナーで絞り込み中)のコーナー名タップは、個別のテーマではなく
+        # 「その他」全体への絞り込みに戻る(cornerKeyがnullになっても、「コーナー：その他」のチップが正しく出る)
+        page.click("button.sheet-chip")
+        page.wait_for_timeout(400)
+        other_total_chip = (page.text_content("#active-filters") or "").strip()
+        if "コーナー：その他" not in other_total_chip:
+            fail(f"「その他」シートのカードのコーナー名タップ後のチップが違います: {other_total_chip!r}")
+        if sub_count() != len(themes_raw):
+            fail(f"「その他」シートのカードのコーナー名タップ後の件数が違います: {sub_count()}(期待{len(themes_raw)})")
+        print(f"OK: 「その他」シートのカード内のコーナー名タップで、「その他」全体に絞り込める({len(themes_raw)}件)")
+        # コーナー名タップでcornerKeyがnullに戻ると、入れ子の折りたたみも閉じる(選んだコーナーが無いため)。後続の確認のため開き直す
+        if not page.evaluate("document.querySelector('.corner-more').open"):
+            page.click(".corner-more summary")
+
         # 「その他全て」(期間限定のどれにも当てはまらない投稿をまとめたもの)
         page.click('.filter-btn[data-corner-key="__other__"]:not([data-other-theme])')
         page.wait_for_timeout(400)
@@ -841,6 +855,20 @@ def main():
         if vals2 != ["", ""] or page.is_visible('.active-chip-clear[data-clear="episode"]'):
             fail("放送回の絞り込みを「解除」できません。")
         print(f"OK: 放送回のタップで絞り込み・解除 ({ep_label})")
+
+        # コーナー名のタップは、そのコーナー(シート)だけへの絞り込み(放送回・ラジオネームと同じ仕様)
+        sheet_label = page.eval_on_selector("button.sheet-chip", "e => e.textContent.trim()")
+        page.click("button.sheet-chip")
+        page.wait_for_timeout(500)
+        sheet_labels = set(page.eval_on_selector_all(".result-card .sheet-chip", "els => els.map(e => e.textContent.trim())"))
+        corner_chip_text = page.text_content("#active-filters") or ""
+        if sheet_labels != {sheet_label} or f"コーナー：{sheet_label}" not in corner_chip_text:
+            fail(f"コーナー名のタップで絞り込めていません: labels={sheet_labels} chip={corner_chip_text!r}")
+        page.click('#active-filters .active-chip-clear[data-clear="corner"]')
+        page.wait_for_timeout(400)
+        if page.is_visible('.active-chip-clear[data-clear="corner"]'):
+            fail("コーナー名のタップによる絞り込みを「解除」できません。")
+        print(f"OK: コーナー名のタップで絞り込み・解除 ({sheet_label})")
 
         # ラジオネームのタップは、その人だけへの絞り込み(完全一致)
         name = page.get_attribute(".radioname-chip", "data-radioname")
