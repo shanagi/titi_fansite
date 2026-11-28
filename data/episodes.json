@@ -1,13 +1,18 @@
 {
-  "updated": "2026-11-22T03:54:21+09:00",
+  "updated": "2026-11-29T04:44:50+09:00",
   "latest": {
-    "no": 289,
-    "title": "◆289【本編】SOLID",
-    "date": "2026-11-21",
-    "url": "https://podcasts.apple.com/jp/podcast/289-%E6%9C%AC%E7%B7%A8-solid/id1567028358?i=1000803264796&uo=4"
+    "no": 290,
+    "title": "◆290【本編】口がくっついちゃって",
+    "date": "2026-11-28",
+    "url": "https://podcasts.apple.com/jp/podcast/290-%E6%9C%AC%E7%B7%A8-%E5%8F%A3%E3%81%8C%E3%81%8F%E3%81%A3%E3%81%A4%E3%81%84%E3%81%A1%E3%82%83%E3%81%A3%E3%81%A6/id1567028358?i=1000804526811&uo=4"
   },
   "fetched_count": 200,
   "episodes": {
+    "290": {
+      "title": "◆290【本編】口がくっついちゃって",
+      "date": "2026-11-28",
+      "url": "https://podcasts.apple.com/jp/podcast/290-%E6%9C%AC%E7%B7%A8-%E5%8F%A3%E3%81%8C%E3%81%8F%E3%81%A3%E3%81%A4%E3%81%84%E3%81%A1%E3%82%83%E3%81%A3%E3%81%A6/id1567028358?i=1000804526811&uo=4"
+    },
     "289": {
       "title": "◆289【本編】SOLID",
       "date": "2026-11-21",
