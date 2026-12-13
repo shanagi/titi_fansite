@@ -103,7 +103,6 @@ input {
 .search-bar,
 .filter-panel,
 .latest-banner,
-.latest-note,
 main,
 .random-pick-section,
 .odai-section,
@@ -674,7 +673,6 @@ main {
   padding-left: 1.2em;
 }
 
-.latest-note,
 .empty-message {
   margin-bottom: 12px;
   padding: 10px 14px;
@@ -683,15 +681,6 @@ main {
   box-shadow: var(--shadow);
   font-size: 0.85rem;
   color: var(--muted);
-}
-
-.latest-note {
-  /* 左右の margin は、共通の幅揃えルール(margin-left/right: auto)に任せる(ここで 0 に上書きしない) */
-  margin-top: 16px;
-  border-left: 5px solid var(--warm);
-}
-
-.empty-message {
   text-align: center;
 }
 

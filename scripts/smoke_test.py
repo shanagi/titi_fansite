@@ -113,12 +113,12 @@ def main():
             print(f"WARN: Webフォントが読み込めていません(オフライン環境では標準フォントで表示されます): {fonts_ok}")
 
         # バナー(Apple Podcasts側)の最新回が、スプレッドシート側の最新回より新しい間(登録待ち)は、
-        # 「最新回の折り畳み表示」ごと隠し、代わりに未登録の旨を示す表示を出す仕様。現在の実データで判定する。
-        pending_registration = page.get_attribute("#latest-note", "hidden") is None
+        # 「最新回の折り畳み表示」ごと隠す(お知らせの文言は出さない)。現在の実データで判定する。
+        pending_registration = page.get_attribute(".results-header", "hidden") is not None
         if pending_registration:
-            print(f"情報: 現在は登録待ちの状態です({(page.text_content('#latest-note') or '').strip()})")
+            print("情報: 現在は登録待ちの状態です(「最新回の投稿」の折り畳み表示を隠しています)。")
 
-        # 表示順: 最新回のバナー → (登録待ちなら)未登録の旨の表示 → 最新回の投稿の折り畳み表示
+        # 表示順: 最新回のバナー → 最新回の投稿の折り畳み表示(登録待ちの間は折り畳み表示を隠す。お知らせは出さない)
         banner_visible = page.is_visible("#latest-episode")
         if banner_visible:
             if not page.query_selector("#latest-episode a.latest-btn"):
@@ -128,19 +128,10 @@ def main():
             if not y_search < y_banner:
                 fail("表示順が「検索窓 → 最新回のバナー」になっていません。")
             if pending_registration:
-                y_note = page.eval_on_selector("#latest-note", "e => e.getBoundingClientRect().top")
-                if not y_banner < y_note:
-                    fail("表示順が「最新回のバナー → 未登録の旨の表示」になっていません。")
-                if page.get_attribute(".results-header", "hidden") is None:
-                    fail("登録待ちの間、「最新回の投稿」の折り畳み表示(見出し)が隠れていません。")
-                # 未登録の旨の表示は、検索窓・バナーなど他のブロックと同じ幅・位置にそろえる
-                note_x = page.eval_on_selector("#latest-note", "e => { const r = e.getBoundingClientRect(); return [r.left, r.right]; }")
-                banner_x = page.eval_on_selector(
-                    "#latest-episode", "e => { const r = e.getBoundingClientRect(); return [r.left, r.right]; }"
-                )
-                if note_x != banner_x:
-                    fail(f"「未登録の旨の表示」の幅・位置が、最新回のバナーとそろっていません: {note_x}(期待 {banner_x})")
-                print("OK: 表示順 (検索窓 → 最新回のバナー → 未登録の旨の表示。折り畳み表示は登録待ちのため非表示。幅も他ブロックとそろう)")
+                visible_main_text = page.evaluate("document.querySelector('main').innerText")
+                if page.query_selector("#latest-note") or "まだ" in visible_main_text:
+                    fail(f"登録待ちのお知らせ文言を表示しない仕様のはずですが、何か表示されています: {visible_main_text!r}")
+                print("OK: 表示順 (検索窓 → 最新回のバナー)。折り畳み表示は登録待ちのため非表示で、お知らせも出ない")
             else:
                 y_header = page.eval_on_selector(".results-header", "e => e.getBoundingClientRect().top")
                 if not y_banner < y_header:

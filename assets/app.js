@@ -415,12 +415,11 @@
     const sortToggle = document.getElementById('sort-toggle');
     const banner = document.getElementById('latest-episode');
     const emptyMessage = document.getElementById('empty-message');
-    const latestNote = document.getElementById('latest-note');
 
     const searching = isSearching();
     const latestNo = latestEpisodeNo();
     // バナー(Apple Podcasts側)の最新回が、スプレッドシート側の最新回(投稿がある最新の整数回)より新しい間は、
-    // スプレッドシートへの登録が追いついていないということなので、折り畳み表示は出さず、未登録の旨だけを見せる。
+    // スプレッドシートへの登録が追いついていないということなので、折り畳み表示を出さない(代わりの注記も出さない)。
     const bannerNo = episodesData.latest && Number.isInteger(episodesData.latest.no) ? episodesData.latest.no : null;
     const pendingRegistration = !searching && bannerNo !== null && latestNo !== null && bannerNo > latestNo;
     renderActiveFilters();
@@ -437,7 +436,7 @@
     visible.forEach((record) => frag.appendChild(renderCard(record, keywordTerms)));
     resultsList.appendChild(frag);
 
-    // トップ: 最新回のバナー → (未登録なら)未登録の旨の表示 → 最新回の投稿(初期は折りたたみ) → ランダム表示。
+    // トップ: 最新回のバナー → 最新回の投稿(初期は折りたたみ) → ランダム表示。
     // 検索を実施したときだけ検索結果を出す。見出しの行は、トップでは「開閉ボタン」として働く(検索中は普通の見出し)。
     const header = document.querySelector('.results-header');
     if (searching) {
@@ -475,14 +474,6 @@
           : '';
     }
     emptyMessage.hidden = emptyMessage.textContent === '' || pendingRegistration;
-
-    // バナーの最新回の投稿がまだ登録されていない場合は、その旨を伝える(折り畳み表示の代わりにこちらを見せる)
-    if (pendingRegistration) {
-      latestNote.textContent = `最新の第${bannerNo}回の投稿は、まだスプレッドシートに登録されていません。登録され次第、表示されます。`;
-      latestNote.hidden = false;
-    } else {
-      latestNote.hidden = true;
-    }
 
     loadMore.hidden = collapsed || pendingRegistration || sorted.length <= state.visibleCount;
   }
