@@ -1,13 +1,18 @@
 {
-  "updated": "2026-12-13T13:06:42+09:00",
+  "updated": "2026-12-20T01:46:37+09:00",
   "latest": {
-    "no": 292,
-    "title": "◆292【本編】もう何も言われない",
-    "date": "2026-12-12",
-    "url": "https://podcasts.apple.com/jp/podcast/292-%E6%9C%AC%E7%B7%A8-%E3%82%82%E3%81%86%E4%BD%95%E3%82%82%E8%A8%80%E3%82%8F%E3%82%8C%E3%81%AA%E3%81%84/id1567028358?i=1000807112583&uo=4"
+    "no": 293,
+    "title": "◆293【本編】忍の仕事",
+    "date": "2026-12-19",
+    "url": "https://podcasts.apple.com/jp/podcast/293-%E6%9C%AC%E7%B7%A8-%E5%BF%8D%E3%81%AE%E4%BB%95%E4%BA%8B/id1567028358?i=1000808375825&uo=4"
   },
   "fetched_count": 200,
   "episodes": {
+    "293": {
+      "title": "◆293【本編】忍の仕事",
+      "date": "2026-12-19",
+      "url": "https://podcasts.apple.com/jp/podcast/293-%E6%9C%AC%E7%B7%A8-%E5%BF%8D%E3%81%AE%E4%BB%95%E4%BA%8B/id1567028358?i=1000808375825&uo=4"
+    },
     "292": {
       "title": "◆292【本編】もう何も言われない",
       "date": "2026-12-12",
