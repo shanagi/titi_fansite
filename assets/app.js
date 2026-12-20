@@ -235,7 +235,7 @@
 
     const heading = record.parts.filter((p) => p.mode === 'heading' && p.value);
     heading.forEach((p) => {
-      html += `<p class="field field-heading">${hl(p.value)}</p>`;
+      html += `<p class="field field-heading">${hl(headingDisplayValue(record, p.value))}</p>`;
     });
 
     const quoted = record.parts.filter((p) => p.mode === 'quoted' && p.value);
@@ -663,6 +663,15 @@
   function cornerOptionMatches(record, opt) {
     const val = getColumnValue(record, CONFIG.cornerGroups.column);
     return opt.match ? opt.match.test(val) : val === opt.label;
+  }
+
+  // カード本文の先頭に出すテーマの見出し表示。replaceHeading: true のコーナー定義に一致する場合だけ、
+  // 表示名(label)に置き換える(投稿データの値自体や検索対象は変えない)。
+  function headingDisplayValue(record, rawValue) {
+    const cg = CONFIG.cornerGroups;
+    if (!cg || record.sheetName !== cg.sheetName) return rawValue;
+    const opt = (cg.limited || []).find((o) => o.replaceHeading && cornerOptionMatches(record, o));
+    return opt ? opt.label : rawValue;
   }
 
   // 現在の activeSheet に定義されている、state.subFilter.key と一致する追加の絞り込みの定義
