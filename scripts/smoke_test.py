@@ -610,6 +610,7 @@ def main():
             ("gaku-nasshu", "ガクナッシュ", lambda v: v == "ガクナッシュ"),
             ("kokun-battle", "校訓バトル", lambda v: v == "校訓バトル"),
             ("futsuota", "ふつおた革命", lambda v: "（ふつおた革命）" in v),
+            ("nice-assist", "ナイスアシス父ちゃん", lambda v: v == "リポビタンD presents ナイスアシス父ちゃん"),
         ]
         expect_corner = {key: sum(1 for v in themes_raw if match(v)) for key, _label, match in named_corners}
         expect_other = sum(1 for v in themes_raw if not any(match(v) for _k, _l, match in named_corners))
@@ -635,7 +636,7 @@ def main():
         other_labels = page.eval_on_selector_all(
             ".corner-more .corner-subgroup:nth-of-type(3) .filter-btn", "els => els.map(e => e.textContent.trim())"
         )
-        if limited_labels != ["嘘松大捜査", "この世は壁だらけ", "ガクナッシュ", "校訓バトル", "ふつおた革命"]:
+        if limited_labels != ["嘘松大捜査", "この世は壁だらけ", "ガクナッシュ", "校訓バトル", "ふつおた革命", "ナイスアシス父ちゃん"]:
             fail(f"「期間限定」のコーナーの並び・表示が違います: {limited_labels}")
         if ended_labels != ["竹富島", "日常RTA"]:
             fail(f"「終了済み」のコーナーの並び・表示が違います: {ended_labels}")
@@ -701,6 +702,15 @@ def main():
             if got != expect_corner[key]:
                 fail(f"「{label}」の絞り込みの件数が違います: {got}(期待{expect_corner[key]})")
         print(f"OK: 期間限定コーナーの絞り込み ({', '.join(f'{l}{expect_corner[k]}件' for k, l, _m in named_corners)})")
+
+        # 「ナイスアシス父ちゃん」(テーマの値は「リポビタンD presents ナイスアシス父ちゃん」)は、
+        # カード本文の見出し表示も短縮した表示名に置き換わる(絞り込みは直前のループで既に選択中)
+        nice_assist_headings = page.eval_on_selector_all(
+            "#results-list .field-heading", "els => els.map(e => e.textContent.trim())"
+        )
+        if not nice_assist_headings or any(h != "ナイスアシス父ちゃん" for h in nice_assist_headings):
+            fail(f"「ナイスアシス父ちゃん」のカード見出し表示が違います: {nice_assist_headings}")
+        print("OK: 「ナイスアシス父ちゃん」のカード見出し表示の短縮")
 
         # 「その他」シートのカード(期間限定コーナーで絞り込み中)のコーナー名タップは、個別のテーマではなく
         # 「その他」全体への絞り込みに戻る(cornerKeyがnullになっても、「コーナー：その他」のチップが正しく出る)
