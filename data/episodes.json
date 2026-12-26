@@ -1,13 +1,18 @@
 {
-  "updated": "2026-12-20T01:46:37+09:00",
+  "updated": "2026-12-27T02:30:54+09:00",
   "latest": {
-    "no": 293,
-    "title": "◆293【本編】忍の仕事",
-    "date": "2026-12-19",
-    "url": "https://podcasts.apple.com/jp/podcast/293-%E6%9C%AC%E7%B7%A8-%E5%BF%8D%E3%81%AE%E4%BB%95%E4%BA%8B/id1567028358?i=1000808375825&uo=4"
+    "no": 294,
+    "title": "◆294【本編】優勝する資格無し",
+    "date": "2026-12-26",
+    "url": "https://podcasts.apple.com/jp/podcast/294-%E6%9C%AC%E7%B7%A8-%E5%84%AA%E5%8B%9D%E3%81%99%E3%82%8B%E8%B3%87%E6%A0%BC%E7%84%A1%E3%81%97/id1567028358?i=1000809485874&uo=4"
   },
   "fetched_count": 200,
   "episodes": {
+    "294": {
+      "title": "◆294【本編】優勝する資格無し",
+      "date": "2026-12-26",
+      "url": "https://podcasts.apple.com/jp/podcast/294-%E6%9C%AC%E7%B7%A8-%E5%84%AA%E5%8B%9D%E3%81%99%E3%82%8B%E8%B3%87%E6%A0%BC%E7%84%A1%E3%81%97/id1567028358?i=1000809485874&uo=4"
+    },
     "293": {
       "title": "◆293【本編】忍の仕事",
       "date": "2026-12-19",
